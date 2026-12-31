@@ -1,0 +1,24 @@
+{
+  "name": "Daily Checklist",
+  "short_name": "Daily",
+  "description": "Minimalist daily recurring checklist with history",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='%23000000'/><rect x='24' y='24' width='144' height='144' rx='24' fill='none' stroke='%23ffffff' stroke-width='8'/><path d='M62 98l24 24 44-48' fill='none' stroke='%23ffffff' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='100' fill='%23000000'/><rect x='64' y='64' width='384' height='384' rx='64' fill='none' stroke='%23ffffff' stroke-width='20'/><path d='M165 262l64 64 118-128' fill='none' stroke='%23ffffff' stroke-width='32' stroke-linecap='round' stroke-linejoin='round'/></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
