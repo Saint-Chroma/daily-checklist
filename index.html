@@ -49,6 +49,9 @@
             text-decoration: line-through;
         }
     </style>
+      <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#000000">
+
 </head>
 <body class="bg-obsidian text-white font-sans antialiased min-h-screen flex flex-col items-center selection:bg-white selection:text-black">
 
@@ -628,5 +631,13 @@
             });
         });
     </script>
+      <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js');
+      });
+    }
+  </script>
+
 </body>
 </html>
