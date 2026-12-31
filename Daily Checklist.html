@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Checklist</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#000000',
+                        surface: '#0a0a0a',
+                        borderSubtle: '#222222',
+                        borderHover: '#444444',
+                        textMuted: '#777777',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom minimalist scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #000000;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #222222;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #444444;
+        }
+        /* Smooth transitions for interactive elements */
+        .task-checkbox:checked + .task-label {
+            color: #666666;
+            text-decoration: line-through;
+        }
+    </style>
+</head>
+<body class="bg-obsidian text-white font-sans antialiased min-h-screen flex flex-col items-center selection:bg-white selection:text-black">
+
+    <!-- Main Container -->
+    <div class="w-full max-w-xl px-5 py-10 sm:py-16 flex flex-col gap-10">
+
+        <!-- Header -->
+        <header class="flex flex-col gap-6 border-b border-borderSubtle pb-6">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-light tracking-tight text-white">Daily</h1>
+                    <p id="current-date-display" class="text-sm text-textMuted mt-1 font-normal">Loading date...</p>
+                </div>
+                <!-- Progress Pill -->
+                <div class="text-right">
+                    <span id="today-percentage" class="text-2xl sm:text-3xl font-light tabular-nums tracking-tight">0%</span>
+                    <p id="today-fraction" class="text-xs text-textMuted mt-1 tabular-nums">0 / 0 completed</p>
+                </div>
+            </div>
+
+            <!-- Minimal Progress Bar -->
+            <div class="w-full h-[2px] bg-borderSubtle overflow-hidden rounded-full">
+                <div id="today-progress-bar" class="h-full bg-white transition-all duration-300 ease-out" style="width: 0%"></div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="flex gap-6 text-sm">
+                <button id="tab-today" class="tab-btn pb-2 border-b-2 border-white text-white font-medium transition-colors" onclick="switchTab('today')">
+                    Today
+                </button>
+                <button id="tab-history" class="tab-btn pb-2 border-b-2 border-transparent text-textMuted hover:text-white transition-colors" onclick="switchTab('history')">
+                    History
+                </button>
+                <button id="tab-manage" class="tab-btn pb-2 border-b-2 border-transparent text-textMuted hover:text-white transition-colors" onclick="switchTab('manage')">
+                    Manage Tasks
+                </button>
+            </nav>
+        </header>
+
+        <!-- VIEW: TODAY -->
+        <main id="view-today" class="flex flex-col gap-2">
+            <div id="today-list" class="flex flex-col divide-y divide-borderSubtle">
+                <!-- Tasks injected via JS -->
+            </div>
+
+            <!-- Quick Add Inline for Today -->
+            <form id="quick-add-form" class="mt-6 flex items-center gap-3 border-b border-borderSubtle focus-within:border-white transition-colors pb-2">
+                <input
+                    type="text"
+                    id="quick-add-input"
+                    placeholder="Add a daily recurring task..."
+                    class="w-full bg-transparent text-sm text-white placeholder-textMuted focus:outline-none py-1"
+                    autocomplete="off"
+                >
+                <button
+                    type="submit"
+                    class="text-xs uppercase tracking-wider text-textMuted hover:text-white px-2 py-1 transition-colors shrink-0"
+                >
+                    Add
+                </button>
+            </form>
+
+            <!-- Empty State -->
+            <div id="today-empty" class="hidden py-12 text-center text-sm text-textMuted">
+                No daily tasks yet. Add one below or in Manage Tasks.
+            </div>
+        </main>
+
+        <!-- VIEW: HISTORY -->
+        <section id="view-history" class="hidden flex-col gap-6">
+            <div id="history-list" class="flex flex-col divide-y divide-borderSubtle">
+                <!-- History items injected via JS -->
+            </div>
+            <div id="history-empty" class="hidden py-12 text-center text-sm text-textMuted">
+                No history recorded yet. Check off tasks today to begin logging.
+            </div>
+        </section>
+
+        <!-- VIEW: MANAGE TASKS -->
+        <section id="view-manage" class="hidden flex-col gap-6">
+            <p class="text-xs text-textMuted leading-relaxed">
+                These tasks repeat automatically every day. Editing or removing a task updates your recurring list going forward without erasing past history snapshots.
+            </p>
+
+            <!-- Add Form -->
+            <form id="manage-add-form" class="flex items-center gap-3">
+                <input
+                    type="text"
+                    id="manage-add-input"
+                    placeholder="New recurring task..."
+                    class="flex-1 bg-surface border border-borderSubtle focus:border-white rounded-md px-3 py-2.5 text-sm text-white placeholder-textMuted focus:outline-none transition-colors"
+                    autocomplete="off"
+                >
+                <button
+                    type="submit"
+                    class="bg-white text-black text-sm font-medium px-4 py-2.5 rounded-md hover:bg-neutral-200 transition-colors shrink-0"
+                >
+                    Add
+                </button>
+            </form>
+
+            <!-- Editable List -->
+            <div id="manage-list" class="flex flex-col divide-y divide-borderSubtle">
+                <!-- Manage items injected via JS -->
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Custom Confirm Modal (No alert/confirm used) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-surface border border-borderSubtle rounded-lg p-6 w-full max-w-sm flex flex-col gap-5">
+            <div>
+                <h3 class="text-base font-medium text-white">Delete task?</h3>
+                <p id="confirm-modal-text" class="text-sm text-textMuted mt-1">This will remove the task from your recurring daily list.</p>
+            </div>
+            <div class="flex items-center justify-end gap-3">
+                <button id="confirm-cancel" class="px-4 py-2 text-sm text-textMuted hover:text-white transition-colors rounded-md">
+                    Cancel
+                </button>
+                <button id="confirm-delete" class="px-4 py-2 text-sm bg-white text-black font-medium hover:bg-neutral-200 transition-colors rounded-md">
+                    Delete
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-white text-black text-xs font-medium px-4 py-2 rounded-full opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+        Saved
+    </div>
+
+    <script>
+        // Storage keys
+        const STORAGE_KEY_TASKS = 'minimal_daily_tasks_v1';
+        const STORAGE_KEY_HISTORY = 'minimal_daily_history_v1';
+
+        // Application State
+        let tasks = []; // Array of { id: string, text: string }
+        let history = {}; // Map of 'YYYY-MM-DD': { tasks: [{ id, text, completed }] }
+        let currentTab = 'today';
+        let expandedHistoryDate = null;
+        let taskToDeleteId = null;
+
+        // Utility: Get local date key 'YYYY-MM-DD'
+        function getTodayKey() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // Utility: Format 'YYYY-MM-DD' to readable string
+        function formatDateReadable(dateKey) {
+            const [y, m, d] = dateKey.split('-').map(Number);
+            const dateObj = new Date(y, m - 1, d);
+            return dateObj.toLocaleDateString('en-US', {
+                weekday: 'long',
+                month: 'long',
+                day: 'numeric',
+                year: 'numeric'
+            });
+        }
+
+        // Utility: Format short date for history
+        function formatDateShort(dateKey) {
+            const todayKey = getTodayKey();
+            if (dateKey === todayKey) return 'Today';
+            const [y, m, d] = dateKey.split('-').map(Number);
+            const dateObj = new Date(y, m - 1, d);
+            return dateObj.toLocaleDateString('en-US', {
+                weekday: 'short',
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            });
+        }
+
+        // Utility: Generate simple unique ID
+        function generateId() {
+            return 't_' + Date.now().toString(36) + '_' + Math.random().toString(36).substr(2, 5);
+        }
+
+        // Utility: Show subtle toast
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0');
+            }, 1800);
+        }
+
+        // Load data from localStorage
+        function loadData() {
+            try {
+                const storedTasks = localStorage.getItem(STORAGE_KEY_TASKS);
+                const storedHistory = localStorage.getItem(STORAGE_KEY_HISTORY);
+
+                tasks = storedTasks ? JSON.parse(storedTasks) : [];
+                history = storedHistory ? JSON.parse(storedHistory) : {};
+
+                // Seed starter tasks if completely fresh
+                if (!storedTasks) {
+                    tasks = [
+                        { id: generateId(), text: 'Morning hydration & stretch' },
+                        { id: generateId(), text: 'Read for 20 minutes' },
+                        { id: generateId(), text: 'Review daily priorities' },
+                        { id: generateId(), text: 'Evening reflection & log' }
+                    ];
+                    saveTasks();
+                }
+
+                syncTodaySnapshot();
+            } catch (err) {
+                console.error('Failed to load from localStorage:', err);
+                tasks = [];
+                history = {};
+            }
+        }
+
+        function saveTasks() {
+            try {
+                localStorage.setItem(STORAGE_KEY_TASKS, JSON.stringify(tasks));
+            } catch (err) {
+                console.error('Failed to save tasks:', err);
+            }
+        }
+
+        function saveHistory() {
+            try {
+                localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(history));
+            } catch (err) {
+                console.error('Failed to save history:', err);
+            }
+        }
+
+        // Ensure today's history entry stays synced with current recurring tasks
+        function syncTodaySnapshot() {
+            const todayKey = getTodayKey();
+            const existing = history[todayKey]?.tasks || [];
+            const existingMap = new Map(existing.map(item => [item.id, item.completed]));
+
+            history[todayKey] = {
+                tasks: tasks.map(t => ({
+                    id: t.id,
+                    text: t.text,
+                    completed: existingMap.has(t.id) ? existingMap.get(t.id) : false
+                }))
+            };
+            saveHistory();
+        }
+
+        // Switch Tabs
+        function switchTab(tabName) {
+            currentTab = tabName;
+
+            const views = {
+                today: document.getElementById('view-today'),
+                history: document.getElementById('view-history'),
+                manage: document.getElementById('view-manage')
+            };
+
+            const tabs = {
+                today: document.getElementById('tab-today'),
+                history: document.getElementById('tab-history'),
+                manage: document.getElementById('tab-manage')
+            };
+
+            Object.keys(views).forEach(key => {
+                if (key === tabName) {
+                    views[key].classList.remove('hidden');
+                    views[key].classList.add('flex');
+                    tabs[key].classList.add('border-white', 'text-white', 'font-medium');
+                    tabs[key].classList.remove('border-transparent', 'text-textMuted');
+                } else {
+                    views[key].classList.add('hidden');
+                    views[key].classList.remove('flex');
+                    tabs[key].classList.remove('border-white', 'text-white', 'font-medium');
+                    tabs[key].classList.add('border-transparent', 'text-textMuted');
+                }
+            });
+
+            renderAll();
+        }
+
+        // Toggle Task Completion for Today
+        function toggleTask(taskId) {
+            const todayKey = getTodayKey();
+            const entry = history[todayKey];
+            if (!entry) return;
+
+            const item = entry.tasks.find(t => t.id === taskId);
+            if (item) {
+                item.completed = !item.completed;
+                saveHistory();
+                renderHeaderStats();
+                renderToday();
+            }
+        }
+
+        // Add Recurring Task
+        function addTask(text) {
+            const trimmed = text.trim();
+            if (!trimmed) return;
+
+            const newTask = { id: generateId(), text: trimmed };
+            tasks.push(newTask);
+            saveTasks();
+            syncTodaySnapshot();
+            renderAll();
+            showToast('Task added');
+        }
+
+        // Edit Recurring Task
+        function editTask(taskId, newText) {
+            const trimmed = newText.trim();
+            if (!trimmed) return;
+
+            const task = tasks.find(t => t.id === taskId);
+            if (task && task.text !== trimmed) {
+                task.text = trimmed;
+                saveTasks();
+                syncTodaySnapshot();
+                renderAll();
+                showToast('Task updated');
+            }
+        }
+
+        // Open Delete Confirmation Modal
+        function promptDeleteTask(taskId) {
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+            taskToDeleteId = taskId;
+            document.getElementById('confirm-modal-text').textContent = `Remove "${task.text}" from your daily checklist?`;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDeleteModal() {
+            taskToDeleteId = null;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmDeleteTask() {
+            if (!taskToDeleteId) return;
+            tasks = tasks.filter(t => t.id !== taskToDeleteId);
+            saveTasks();
+            syncTodaySnapshot();
+            closeDeleteModal();
+            renderAll();
+            showToast('Task removed');
+        }
+
+        // Render Header Date & Progress
+        function renderHeaderStats() {
+            const todayKey = getTodayKey();
+            document.getElementById('current-date-display').textContent = formatDateReadable(todayKey);
+
+            const todayTasks = history[todayKey]?.tasks || [];
+            const total = todayTasks.length;
+            const completed = todayTasks.filter(t => t.completed).length;
+            const pct = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+            document.getElementById('today-percentage').textContent = `${pct}%`;
+            document.getElementById('today-fraction').textContent = `${completed} / ${total} completed`;
+            document.getElementById('today-progress-bar').style.width = `${pct}%`;
+        }
+
+        // Render Today View
+        function renderToday() {
+            const listEl = document.getElementById('today-list');
+            const emptyEl = document.getElementById('today-empty');
+            const todayKey = getTodayKey();
+            const todayTasks = history[todayKey]?.tasks || [];
+
+            listEl.innerHTML = '';
+
+            if (todayTasks.length === 0) {
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+            emptyEl.classList.add('hidden');
+
+            todayTasks.forEach(task => {
+                const row = document.createElement('label');
+                row.className = 'group flex items-center gap-4 py-4 cursor-pointer select-none transition-colors';
+
+                // Custom minimalist checkbox
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.checked = task.completed;
+                checkbox.className = 'sr-only task-checkbox';
+                checkbox.addEventListener('change', () => toggleTask(task.id));
+
+                const visualBox = document.createElement('span');
+                visualBox.className = `w-5 h-5 rounded-sm border flex items-center justify-center shrink-0 transition-all duration-150 ${
+                    task.completed
+                        ? 'bg-white border-white text-black'
+                        : 'bg-transparent border-borderHover group-hover:border-white text-transparent'
+                }`;
+                visualBox.innerHTML = `
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                `;
+
+                const labelText = document.createElement('span');
+                labelText.className = `task-label text-sm sm:text-base font-light transition-colors flex-1 ${
+                    task.completed ? 'text-textMuted line-through' : 'text-white'
+                }`;
+                labelText.textContent = task.text;
+
+                row.appendChild(checkbox);
+                row.appendChild(visualBox);
+                row.appendChild(labelText);
+                listEl.appendChild(row);
+            });
+        }
+
+        // Render History View
+        function renderHistory() {
+            const listEl = document.getElementById('history-list');
+            const emptyEl = document.getElementById('history-empty');
+            listEl.innerHTML = '';
+
+            // Sort dates descending (newest first)
+            const dateKeys = Object.keys(history).sort((a, b) => b.localeCompare(a));
+
+            if (dateKeys.length === 0) {
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+            emptyEl.classList.add('hidden');
+
+            dateKeys.forEach(dateKey => {
+                const entryTasks = history[dateKey]?.tasks || [];
+                const total = entryTasks.length;
+                const completed = entryTasks.filter(t => t.completed).length;
+                const pct = total === 0 ? 0 : Math.round((completed / total) * 100);
+                const isExpanded = expandedHistoryDate === dateKey;
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'py-4';
+
+                // Summary Row (clickable to expand details)
+                const header = document.createElement('button');
+                header.className = 'w-full flex items-center justify-between gap-4 text-left group';
+                header.onclick = () => {
+                    expandedHistoryDate = isExpanded ? null : dateKey;
+                    renderHistory();
+                };
+
+                const left = document.createElement('div');
+                left.className = 'flex flex-col gap-0.5';
+                left.innerHTML = `
+                    <span class="text-sm sm:text-base font-normal text-white group-hover:underline">${formatDateShort(dateKey)}</span>
+                    <span class="text-xs text-textMuted tabular-nums">${completed} of ${total} completed</span>
+                `;
+
+                const right = document.createElement('div');
+                right.className = 'flex items-center gap-4 shrink-0';
+                right.innerHTML = `
+                    <div class="w-16 sm:w-24 h-[2px] bg-borderSubtle rounded-full overflow-hidden">
+                        <div class="h-full bg-white" style="width: ${pct}%"></div>
+                    </div>
+                    <span class="text-sm font-medium tabular-nums w-9 text-right ${pct === 100 ? 'text-white' : 'text-textMuted'}">${pct}%</span>
+                `;
+
+                header.appendChild(left);
+                header.appendChild(right);
+                wrapper.appendChild(header);
+
+                // Expanded details
+                if (isExpanded && entryTasks.length > 0) {
+                    const details = document.createElement('div');
+                    details.className = 'mt-4 pl-3 border-l border-borderSubtle flex flex-col gap-2';
+
+                    entryTasks.forEach(t => {
+                        const itemRow = document.createElement('div');
+                        itemRow.className = 'flex items-center gap-2.5 text-xs sm:text-sm';
+                        itemRow.innerHTML = `
+                            <span class="w-1.5 h-1.5 rounded-full shrink-0 ${t.completed ? 'bg-white' : 'bg-borderHover'}"></span>
+                            <span class="${t.completed ? 'text-neutral-300' : 'text-textMuted line-through'}">${escapeHtml(t.text)}</span>
+                        `;
+                        details.appendChild(itemRow);
+                    });
+
+                    wrapper.appendChild(details);
+                }
+
+                listEl.appendChild(wrapper);
+            });
+        }
+
+        // Render Manage Tasks View
+        function renderManage() {
+            const listEl = document.getElementById('manage-list');
+            listEl.innerHTML = '';
+
+            if (tasks.length === 0) {
+                listEl.innerHTML = `<div class="py-8 text-center text-sm text-textMuted">No recurring tasks configured.</div>`;
+                return;
+            }
+
+            tasks.forEach(task => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-3 py-3 group';
+
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.value = task.text;
+                input.className = 'flex-1 bg-transparent text-sm text-white focus:outline-none border-b border-transparent focus:border-white py-1 transition-colors';
+                input.addEventListener('blur', () => editTask(task.id, input.value));
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        input.blur();
+                    }
+                });
+
+                const delBtn = document.createElement('button');
+                delBtn.className = 'text-xs text-textMuted hover:text-white px-2 py-1 transition-colors shrink-0';
+                delBtn.textContent = 'Remove';
+                delBtn.onclick = () => promptDeleteTask(task.id);
+
+                row.appendChild(input);
+                row.appendChild(delBtn);
+                listEl.appendChild(row);
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function renderAll() {
+            renderHeaderStats();
+            if (currentTab === 'today') renderToday();
+            if (currentTab === 'history') renderHistory();
+            if (currentTab === 'manage') renderManage();
+        }
+
+        // Initialize Event Listeners
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            renderAll();
+
+            // Quick add on Today tab
+            document.getElementById('quick-add-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const input = document.getElementById('quick-add-input');
+                addTask(input.value);
+                input.value = '';
+            });
+
+            // Add on Manage tab
+            document.getElementById('manage-add-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const input = document.getElementById('manage-add-input');
+                addTask(input.value);
+                input.value = '';
+            });
+
+            // Modal buttons
+            document.getElementById('confirm-cancel').addEventListener('click', closeDeleteModal);
+            document.getElementById('confirm-delete').addEventListener('click', confirmDeleteTask);
+            document.getElementById('confirm-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'confirm-modal') closeDeleteModal();
+            });
+        });
+    </script>
+</body>
+</html>
